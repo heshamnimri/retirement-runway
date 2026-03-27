@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retirement Runway</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e8e6e1;
+    --text-dim: #8a8898;
+    --accent: #c9a84c;
+    --accent-dim: #8a7433;
+    --green: #2dd4a0;
+    --red: #ef4444;
+  }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .app {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+
+  header {
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  header h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 3rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  header h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  header p {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .control-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .control-group::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .control-group label {
+    display: block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .control-group .value-display {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .control-group .value-input {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    outline: none;
+    max-width: 160px;
+    padding: 0;
+    line-height: 1;
+    transition: border-color 0.2s;
+    cursor: text;
+  }
+
+  .control-group .value-input:hover {
+    border-bottom-color: var(--accent-dim);
+  }
+
+  .control-group .value-input:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  .control-group .value-prefix,
+  .control-group .value-suffix {
+    font-family: 'Instrument Serif', serif;
+    color: var(--accent);
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .control-group .value-prefix { font-size: 2rem; }
+  .control-group .value-suffix { font-size: 1.4rem; color: var(--accent-dim); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent-dim);
+    cursor: grab;
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .axis-config {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .axis-config input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .axis-config input:focus {
+    border-color: var(--accent);
+  }
+
+  .heatmap-section {
+    margin-bottom: 48px;
+  }
+
+  .heatmap-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+  }
+
+  .heatmap-subtitle {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+
+  .heatmap-container {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 700px;
+  }
+
+  th {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    padding: 14px 8px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    text-align: left;
+    padding-left: 20px;
+    min-width: 120px;
+  }
+
+  td {
+    text-align: center;
+    padding: 12px 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(42,42,58,0.4);
+    transition: all 0.2s;
+    position: relative;
+    cursor: default;
+  }
+
+  td:first-child {
+    text-align: left;
+    padding-left: 20px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface2);
+    font-weight: 400;
+    border-right: 1px solid var(--border);
+  }
+
+  td.cell {
+    font-variant-numeric: tabular-nums;
+  }
+
+  td.cell:hover {
+    transform: scale(1.05);
+    z-index: 2;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    border-radius: 4px;
+  }
+
+  td.infinite {
+    color: var(--green);
+    font-weight: 700;
+    text-shadow: 0 0 20px rgba(45,212,160,0.3);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .legend-bar {
+    width: 200px;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #84cc16, #2dd4a0);
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .summary-card .label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .summary-card .val {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.8rem;
+    color: var(--accent);
+  }
+
+  .summary-card .sub {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .tooltip {
+    position: fixed;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.75rem;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.15s;
+    max-width: 240px;
+    line-height: 1.6;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .tooltip.visible { opacity: 1; }
+
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  @media (max-width: 768px) {
+    .app { padding: 20px 16px; }
+    header h1 { font-size: 2rem; }
+    .controls { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="app">
+
+  <header>
+    <h1>Retirement <em>Runway</em></h1>
+    <p>How long will your money last — explore every scenario</p>
+  </header>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Current Age</label>
+      <div class="value-display">
+        <input class="value-input" id="ageInput" type="text" value="28">
+        <span class="value-suffix">yrs</span>
+      </div>
+      <input type="range" id="age" min="20" max="70" value="28" step="1">
+    </div>
+    <div class="control-group">
+      <label>Annual Return (%)</label>
+      <div class="value-display">
+        <input class="value-input" id="returnInput" type="text" value="5" style="max-width:80px">
+        <span class="value-suffix">%</span>
+      </div>
+      <input type="range" id="returnRate" min="0" max="12" value="5" step="0.5">
+    </div>
+    <div class="control-group">
+      <label>Initial Savings</label>
+      <div class="value-display">
+        <span class="value-prefix">$</span>
+        <input class="value-input" id="savingsInput" type="text" value="551,258">
+      </div>
+      <input type="range" id="savings" min="100000" max="5000000" value="551258" step="25000">
+    </div>
+    <div class="control-group">
+      <label>Monthly Spend</label>
+      <div class="value-display">
+        <span class="value-prefix">$</span>
+        <input class="value-input" id="spendInput" type="text" value="4,000">
+        <span class="value-suffix">/mo</span>
+      </div>
+      <input type="range" id="spend" min="1000" max="15000" value="4000" step="250">
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" data-view="heatmap1">Savings × Spend</button>
+    <button class="tab" data-view="heatmap2">Return × Spend</button>
+    <button class="tab" data-view="heatmap3">Savings × Return</button>
+  </div>
+
+  <div id="heatmap1" class="view active">
+    <div class="heatmap-section">
+      <div class="heatmap-title">Years Until Depletion</div>
+      <div class="heatmap-subtitle">Rows: Initial Savings &nbsp;|&nbsp; Columns: Monthly Spend &nbsp;|&nbsp; Fixed return: <span class="hl-return"></span></div>
+      <div class="heatmap-container"><table id="table1"></table></div>
+      <div class="legend"><span>Shorter</span><div class="legend-bar"></div><span>Longer / ∞</span></div>
+    </div>
+  </div>
+
+  <div id="heatmap2" class="view">
+    <div class="heatmap-section">
+      <div class="heatmap-title">Years Until Depletion</div>
+      <div class="heatmap-subtitle">Rows: Annual Return &nbsp;|&nbsp; Columns: Monthly Spend &nbsp;|&nbsp; Fixed savings: <span class="hl-savings"></span></div>
+      <div class="heatmap-container"><table id="table2"></table></div>
+      <div class="legend"><span>Shorter</span><div class="legend-bar"></div><span>Longer / ∞</span></div>
+    </div>
+  </div>
+
+  <div id="heatmap3" class="view">
+    <div class="heatmap-section">
+      <div class="heatmap-title">Years Until Depletion</div>
+      <div class="heatmap-subtitle">Rows: Initial Savings &nbsp;|&nbsp; Columns: Annual Return &nbsp;|&nbsp; Fixed spend: <span class="hl-spend"></span></div>
+      <div class="heatmap-container"><table id="table3"></table></div>
+      <div class="legend"><span>Shorter</span><div class="legend-bar"></div><span>Longer / ∞</span></div>
+    </div>
+  </div>
+
+  <div class="summary-cards" id="summaryCards"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const tooltip = $('tooltip');
+
+// --- Calculation ---
+function calcYears(principal, annualRate, monthlySpend) {
+  if (monthlySpend <= 0) return Infinity;
+  const monthlyRate = annualRate / 12;
+  if (monthlyRate === 0) {
+    const months = principal / monthlySpend;
+    return months / 12;
+  }
+  // If interest covers spending
+  if (principal * monthlyRate >= monthlySpend) return Infinity;
+  // n = -ln(1 - P*r/W) / ln(1+r)
+  const ratio = (principal * monthlyRate) / monthlySpend;
+  if (ratio >= 1) return Infinity;
+  const months = -Math.log(1 - ratio) / Math.log(1 + monthlyRate);
+  return months / 12;
+}
+
+// --- Color ---
+function yearColor(years, maxYears) {
+  if (years === Infinity) return 'rgba(45, 212, 160, 0.85)';
+  const t = Math.min(years / maxYears, 1);
+  // red -> orange -> yellow -> green
+  const stops = [
+    [239, 68, 68],
+    [249, 115, 22],
+    [234, 179, 8],
+    [132, 204, 22],
+    [45, 212, 160]
+  ];
+  const idx = t * (stops.length - 1);
+  const lo = Math.floor(idx);
+  const hi = Math.min(lo + 1, stops.length - 1);
+  const f = idx - lo;
+  const r = Math.round(stops[lo][0] + (stops[hi][0] - stops[lo][0]) * f);
+  const g = Math.round(stops[lo][1] + (stops[hi][1] - stops[lo][1]) * f);
+  const b = Math.round(stops[lo][2] + (stops[hi][2] - stops[lo][2]) * f);
+  const alpha = 0.15 + t * 0.55;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function fmtMoney(v) {
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+  if (v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
+  return '$' + v;
+}
+
+function fmtYears(y) {
+  if (y === Infinity) return '∞';
+  return y.toFixed(1);
+}
+
+function buildRange(center, count, step) {
+  const arr = [];
+  const half = Math.floor(count / 2);
+  for (let i = -half; i <= half; i++) {
+    const val = center + i * step;
+    if (val > 0) arr.push(val);
+  }
+  return arr;
+}
+
+// --- Render heatmap ---
+function renderTable(tableId, rows, cols, getVal, rowLabel, colLabel) {
+  const table = $(tableId);
+  let allYears = [];
+  const data = [];
+  rows.forEach(r => {
+    const row = [];
+    cols.forEach(c => {
+      const y = getVal(r, c);
+      row.push(y);
+      if (y !== Infinity) allYears.push(y);
+    });
+    data.push(row);
+  });
+
+  const maxY = allYears.length ? Math.max(...allYears) : 50;
+  const age = parseInt($('age').value);
+
+  let html = '<thead><tr><th>' + rowLabel + ' \\ ' + colLabel + '</th>';
+  cols.forEach(c => { html += '<th>' + c.label + '</th>'; });
+  html += '</tr></thead><tbody>';
+
+  data.forEach((row, ri) => {
+    html += '<tr><td>' + rows[ri].label + '</td>';
+    row.forEach((y, ci) => {
+      const bg = yearColor(y, maxY);
+      const cls = y === Infinity ? 'cell infinite' : 'cell';
+      const depAge = y === Infinity ? '—' : Math.round(age + y);
+      html += `<td class="${cls}" style="background:${bg}"
+        data-years="${fmtYears(y)}"
+        data-age="${depAge}"
+        data-row="${rows[ri].label}"
+        data-col="${cols[ci].label}"
+        >${fmtYears(y)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// --- Tooltip ---
+document.addEventListener('mouseover', e => {
+  const td = e.target.closest('td.cell');
+  if (!td) { tooltip.classList.remove('visible'); return; }
+  const y = td.dataset.years;
+  const age = td.dataset.age;
+  const row = td.dataset.row;
+  const col = td.dataset.col;
+  tooltip.innerHTML = `<strong>${y === '∞' ? 'Money lasts forever' : y + ' years'}</strong><br>` +
+    (y !== '∞' ? `Depleted at age <strong>${age}</strong><br>` : '') +
+    `${row} · ${col}`;
+  tooltip.classList.add('visible');
+});
+
+document.addEventListener('mousemove', e => {
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top = (e.clientY - 10) + 'px';
+});
+
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('td.cell')) tooltip.classList.remove('visible');
+});
+
+// --- Tabs ---
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    $(tab.dataset.view).classList.add('active');
+  });
+});
+
+// --- Helpers for input parsing ---
+function parseNum(str) {
+  return parseFloat(String(str).replace(/[^0-9.\-]/g, '')) || 0;
+}
+
+function fmtComma(n) {
+  return Math.round(n).toLocaleString();
+}
+
+// --- Sync: slider → input display ---
+function sliderToInputs() {
+  $('ageInput').value = $('age').value;
+  $('returnInput').value = $('returnRate').value;
+  $('savingsInput').value = fmtComma(parseInt($('savings').value));
+  $('spendInput').value = fmtComma(parseInt($('spend').value));
+}
+
+// --- Sync: input → slider (clamp to slider range, or extend) ---
+function inputToSlider(inputId, sliderId, isFloat) {
+  const raw = parseNum($(inputId).value);
+  if (isNaN(raw) || raw <= 0) return;
+  const slider = $(sliderId);
+  // Extend slider max if typed value exceeds it
+  if (raw > parseFloat(slider.max)) slider.max = raw;
+  if (raw < parseFloat(slider.min)) slider.min = raw;
+  slider.value = raw;
+}
+
+// --- Update all ---
+function update(fromSlider) {
+  if (fromSlider) sliderToInputs();
+
+  const age = parseInt($('age').value);
+  const ret = parseFloat($('returnRate').value);
+  const sav = parseInt($('savings').value);
+  const spend = parseInt($('spend').value);
+
+  document.querySelectorAll('.hl-return').forEach(el => el.textContent = ret + '%');
+  document.querySelectorAll('.hl-savings').forEach(el => el.textContent = fmtMoney(sav));
+  document.querySelectorAll('.hl-spend').forEach(el => el.textContent = '$' + spend.toLocaleString() + '/mo');
+
+  // Heatmap 1: Savings × Spend
+  const savSteps = buildRange(sav, 7, Math.max(25000, Math.round(sav * 0.1 / 25000) * 25000));
+  const spendSteps = buildRange(spend, 7, Math.max(250, Math.round(spend * 0.1 / 250) * 250));
+
+  renderTable('table1',
+    savSteps.map(s => ({ val: s, label: fmtMoney(s) })),
+    spendSteps.map(s => ({ val: s, label: '$' + s.toLocaleString() + '/mo' })),
+    (r, c) => calcYears(r.val, ret / 100, c.val),
+    'Savings', 'Monthly Spend'
+  );
+
+  // Heatmap 2: Return × Spend
+  const retSteps = [];
+  for (let r = 0; r <= 12; r += 1) retSteps.push(r);
+
+  renderTable('table2',
+    retSteps.map(r => ({ val: r, label: r + '%' })),
+    spendSteps.map(s => ({ val: s, label: '$' + s.toLocaleString() + '/mo' })),
+    (r, c) => calcYears(sav, r.val / 100, c.val),
+    'Return', 'Monthly Spend'
+  );
+
+  // Heatmap 3: Savings × Return
+  renderTable('table3',
+    savSteps.map(s => ({ val: s, label: fmtMoney(s) })),
+    retSteps.map(r => ({ val: r, label: r + '%' })),
+    (r, c) => calcYears(r.val, c.val / 100, spend),
+    'Savings', 'Return'
+  );
+
+  // Summary cards
+  const baseYears = calcYears(sav, ret / 100, spend);
+  const depAge = baseYears === Infinity ? '∞' : Math.round(age + baseYears);
+  const monthlyInterest = sav * (ret / 100 / 12);
+  const sustainableSpend = monthlyInterest;
+
+  $('summaryCards').innerHTML = `
+    <div class="summary-card">
+      <div class="label">Current Scenario</div>
+      <div class="val">${fmtYears(baseYears)} yrs</div>
+      <div class="sub">${baseYears === Infinity ? 'Money lasts forever' : 'Depleted at age ' + depAge}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Monthly Interest Earned</div>
+      <div class="val">$${Math.round(monthlyInterest).toLocaleString()}</div>
+      <div class="sub">At ${ret}% on ${fmtMoney(sav)}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Max Sustainable Spend</div>
+      <div class="val">$${Math.round(sustainableSpend).toLocaleString()}/mo</div>
+      <div class="sub">To never deplete principal</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Spend vs Interest</div>
+      <div class="val" style="color: ${spend > sustainableSpend ? '#ef4444' : '#2dd4a0'}">${spend > sustainableSpend ? 'Drawdown' : 'Sustainable'}</div>
+      <div class="sub">${spend > sustainableSpend ? 'Spending $' + Math.round(spend - sustainableSpend).toLocaleString() + '/mo more than interest' : 'Spending within interest income'}</div>
+    </div>
+  `;
+}
+
+// Bind sliders → update + sync inputs
+['age', 'returnRate', 'savings', 'spend'].forEach(id => {
+  $(id).addEventListener('input', () => update(true));
+});
+
+// Bind manual inputs → update sliders + recalc
+const inputMap = [
+  { input: 'ageInput', slider: 'age', float: false },
+  { input: 'returnInput', slider: 'returnRate', float: true },
+  { input: 'savingsInput', slider: 'savings', float: false },
+  { input: 'spendInput', slider: 'spend', float: false },
+];
+
+inputMap.forEach(({ input, slider, float: isFloat }) => {
+  const el = $(input);
+  // Live update on typing
+  el.addEventListener('input', () => {
+    inputToSlider(input, slider, isFloat);
+    update(false);
+  });
+  // Reformat on blur
+  el.addEventListener('blur', () => {
+    const raw = parseNum(el.value);
+    if (input === 'returnInput') {
+      el.value = raw;
+    } else if (input === 'ageInput') {
+      el.value = Math.round(raw);
+    } else {
+      el.value = fmtComma(raw);
+    }
+  });
+  // Enter key to blur
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el.blur();
+  });
+  // Select all on focus
+  el.addEventListener('focus', () => el.select());
+});
+
+update(true);
+</script>
+</body>
+</html>
