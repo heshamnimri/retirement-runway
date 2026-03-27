@@ -652,6 +652,26 @@ function inputToSlider(inputId, sliderId, isFloat) {
   slider.value = raw;
 }
 
+// --- LocalStorage ---
+const STORAGE_KEY = 'retirementRunway';
+function saveValues() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    age: $('age').value,
+    returnRate: $('returnRate').value,
+    savings: $('savings').value,
+    spend: $('spend').value,
+  }));
+}
+function loadValues() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return;
+    ['age', 'returnRate', 'savings', 'spend'].forEach(id => {
+      if (saved[id] != null) $(id).value = saved[id];
+    });
+  } catch(e) {}
+}
+
 // --- Update all ---
 function update(fromSlider) {
   if (fromSlider) sliderToInputs();
@@ -661,12 +681,16 @@ function update(fromSlider) {
   const sav = parseInt($('savings').value);
   const spend = parseInt($('spend').value);
 
+  saveValues();
+
   document.querySelectorAll('.hl-return').forEach(el => el.textContent = ret + '%');
   document.querySelectorAll('.hl-savings').forEach(el => el.textContent = fmtMoney(sav));
   document.querySelectorAll('.hl-spend').forEach(el => el.textContent = '$' + spend.toLocaleString() + '/mo');
 
-  // Heatmap 1: Savings × Spend
-  const savSteps = buildRange(sav, 7, Math.max(25000, Math.round(sav * 0.1 / 25000) * 25000));
+  // Heatmap 1: Savings × Spend (savings starts at current value and goes up)
+  const savStep = Math.max(25000, Math.round(sav * 0.1 / 25000) * 25000);
+  const savSteps = [];
+  for (let i = 0; i < 7; i++) savSteps.push(sav + i * savStep);
   const spendSteps = buildRange(spend, 7, Math.max(250, Math.round(spend * 0.1 / 250) * 250));
 
   renderTable('table1',
@@ -764,6 +788,7 @@ inputMap.forEach(({ input, slider, float: isFloat }) => {
   el.addEventListener('focus', () => el.select());
 });
 
+loadValues();
 update(true);
 </script>
 </body>
