@@ -12,9 +12,13 @@ An interactive retirement calculator that visualizes how long your savings will 
 - **Summary Cards** — See your current scenario's runway, monthly interest earned, max sustainable spend, and whether you're in drawdown or sustainable territory
 - **Tooltips** — Hover over any cell for detailed breakdowns including depletion age
 
+## Live Demo
+
+Hosted on GitHub Pages: [https://heshamnimri.github.io/retirement-runway/](https://heshamnimri.github.io/retirement-runway/)
+
 ## Usage
 
-Open `retirement_heatmap.html` in any modern browser. No build step, dependencies, or server required.
+Open `index.html` in any modern browser. No build step, dependencies, or server required.
 
 ## How It Works
 
